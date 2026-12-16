@@ -220,15 +220,80 @@ canvas#cv{position:absolute;top:0;left:0;display:block;}
 /* Desktop: hidden to save vertical space */
 footer{text-align:center;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));font-size:7px;color:#6b520f;letter-spacing:2px;border-top:1px solid #1a1200;margin-top:8px;flex-shrink:0}
 @media(min-width:860px){footer{display:none}}
+
+/* ════ ONBOARDING GUIDE (比照 SCAN I) ══════════════════ */
+#guideOverlay{position:fixed;inset:0;background:#000;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px 20px;overflow-y:auto}
+#guideOverlay.gone{display:none}
+.ob-inner{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:400px;margin:auto}
+.ob-logo{font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:900;color:var(--g);letter-spacing:6px;margin-bottom:6px}
+.ob-tagline{font-size:9px;letter-spacing:3px;color:var(--gd);margin-bottom:28px;text-transform:uppercase}
+.ob-step{display:none;flex-direction:column;align-items:center}
+.ob-step.show{display:flex}
+.ob-progress{font-size:9px;letter-spacing:3px;color:var(--gd);margin-bottom:14px}
+.ob-icon{font-size:3.4rem;margin-bottom:16px;line-height:1}
+.ob-title{font-family:'Orbitron',sans-serif;font-size:1.1rem;color:var(--g);letter-spacing:2px;margin-bottom:12px}
+.ob-body{font-size:.85rem;color:#aaa;line-height:1.8;max-width:320px}
+.ob-body b{color:var(--g)}
+.ob-privacy{margin-top:16px;padding:10px 14px;border:1px solid var(--bd);background:var(--gf);font-size:.72rem;color:#C8A84B;line-height:1.7;max-width:320px}
+.ob-warn{margin-top:14px;padding:10px 14px;border:1px solid var(--warn);color:#FFD9A8;font-size:.78rem;line-height:1.7;max-width:320px;display:none}
+.ob-warn.on{display:block}
+.ob-btn{margin-top:28px;padding:14px 44px;background:transparent;border:2px solid var(--g);color:var(--g);font-family:'Share Tech Mono',monospace;font-size:1rem;font-weight:bold;cursor:pointer;border-radius:8px;letter-spacing:2px;transition:background .2s,color .2s}
+.ob-btn:hover{background:rgba(212,175,55,.1)}
+.ob-btn.primary{background:var(--g);color:#000;font-family:'Orbitron',sans-serif}
+@media(max-width:480px){.ob-logo{font-size:1.6rem}.ob-icon{font-size:3rem}.ob-btn{padding:14px 34px}}
+/* 指標白話解讀 */
+.met-note{font-size:9px;color:#999;line-height:1.6;margin-top:4px;letter-spacing:0}
+.mmet-note{width:100%;max-width:400px;margin-top:6px;padding:9px 12px;border:1px solid var(--bdd);font-size:10px;color:#aaa;line-height:1.8;text-align:left}
+.mmet-note b{color:#C8A84B}
 </style>
 </head>
 <body>
+
+<!-- ══ 中文引導（比照 SCAN I 四步引導） ══ -->
+<div id="guideOverlay">
+  <div class="ob-inner">
+    <div class="ob-logo">BMA</div>
+    <div class="ob-tagline">SCAN II · Facial Structure Analysis</div>
+    <div class="ob-step show" id="gStep1">
+      <div class="ob-progress">1 / 4</div>
+      <div class="ob-icon">📷</div>
+      <div class="ob-title">臉部骨骼與姿勢分析</div>
+      <div class="ob-body">這個工具會即時分析你的頭頸姿勢與臉部結構，看看<b>下顎、眼睛與眉頭</b>有沒有代償張力。<br>需要使用前鏡頭，請在系統詢問時點擊「<b>允許</b>」。</div>
+      <div class="ob-privacy">隱私說明：影像只在你的裝置上即時運算，不會上傳、不會儲存。關閉頁面後，資料即消失。本工具為身心覺察參考，不是醫療診斷。</div>
+      <div class="ob-warn" id="compatWarn"></div>
+      <button class="ob-btn" onclick="gNext(2)">下一步 →</button>
+    </div>
+    <div class="ob-step" id="gStep2">
+      <div class="ob-progress">2 / 4</div>
+      <div class="ob-icon">🤳</div>
+      <div class="ob-title">保持適當距離</div>
+      <div class="ob-body">手臂伸直的距離，讓整張臉完整出現在框內；光線充足，頭髮不要遮住臉頰與下顎。</div>
+      <button class="ob-btn" onclick="gNext(3)">下一步 →</button>
+    </div>
+    <div class="ob-step" id="gStep3">
+      <div class="ob-progress">3 / 4</div>
+      <div class="ob-icon">🌿</div>
+      <div class="ob-title">自然放鬆就好</div>
+      <div class="ob-body">不用刻意擺正，維持你平常的姿勢與表情。畫面會即時顯示<b>下顎偏移、眼睛傾斜、眉頭張力</b>三項觀察指標，跟著呼吸節奏放鬆即可。</div>
+      <button class="ob-btn" onclick="gNext(4)">我明白了 →</button>
+    </div>
+    <div class="ob-step" id="gStep4">
+      <div class="ob-progress">4 / 4</div>
+      <div class="ob-icon" style="font-size:4rem">✅</div>
+      <div class="ob-title">準備好了！</div>
+      <div class="ob-body">按下開始後，系統會請求相機權限並載入分析模型，約需幾秒鐘。</div>
+      <div class="ob-warn" id="compatWarn2"></div>
+      <button class="ob-btn primary" onclick="gStart()">▶ 開啟相機</button>
+    </div>
+  </div>
+</div>
+
 
 <!-- HEADER -->
 <header class="hdr">
   <div class="logo">BMA<small>BODY MIND ALGORITHM</small></div>
   <div class="hdr-r">
-    <button class="cap-btn" id="capBtn" onclick="captureReport()" disabled>&#9632; CAPTURE REPORT</button>
+    <button class="cap-btn" id="capBtn" onclick="captureReport()" disabled>&#9632; 擷取報告 CAPTURE REPORT</button>
     <div class="dot" id="dot"></div>
   </div>
 </header>
@@ -238,30 +303,33 @@ footer{text-align:center;padding:8px;padding-bottom:max(8px,env(safe-area-inset-
 
   <!-- ── LEFT PANEL (desktop) ──────────────────────── -->
   <aside class="panel panel-l">
-    <div class="sec">Structural Analysis</div>
+    <div class="sec">Structural Analysis · 結構分析</div>
     <div class="met">
       <div class="ml">Jaw Center <span style="font-size:8px;color:#aaa;letter-spacing:0;font-family:'Share Tech Mono',monospace">下顎偏移</span></div>
       <div class="mv" id="d-jv">—%</div>
       <div class="bar-bg"><div class="bar-mid"></div><div class="bar-fg" id="d-jb" style="width:0%"></div></div>
-      <div class="md" id="d-jd">awaiting signal</div>
+      <div class="md" id="d-jd">等待訊號 awaiting</div>
       <div class="sma-sub" id="d-js">SMA(10) —</div>
+      <div class="met-note">下巴相對臉部中線的偏移。接近 0 較平衡；持續偏高可留意咀嚼與頸部張力。</div>
     </div>
     <div class="met">
       <div class="ml">Ocular Tilt <span style="font-size:8px;color:#aaa;letter-spacing:0;font-family:'Share Tech Mono',monospace">眼睛傾斜</span></div>
       <div class="mv" id="d-ev">—%</div>
       <div class="bar-bg"><div class="bar-mid"></div><div class="bar-fg" id="d-eb" style="width:0%"></div></div>
-      <div class="md" id="d-ed">awaiting signal</div>
+      <div class="md" id="d-ed">等待訊號 awaiting</div>
       <div class="sma-sub" id="d-es">SMA(10) —</div>
+      <div class="met-note">兩眼水平線的傾斜。接近 0 較水平；持續偏高可留意頭頸姿勢代償。</div>
     </div>
     <div class="met">
       <div class="ml">Brow Tension <span style="font-size:8px;color:#aaa;letter-spacing:0;font-family:'Share Tech Mono',monospace">眉頭張力</span></div>
       <div class="mv" id="d-bv">—%</div>
       <div class="bar-bg"><div class="bar-fg" id="d-bb" style="width:0%"></div></div>
-      <div class="md" id="d-bd">awaiting signal</div>
+      <div class="md" id="d-bd">等待訊號 awaiting</div>
       <div class="sma-sub" id="d-bs">SMA(10) —</div>
+      <div class="met-note">眉頭不自覺用力的程度。數值低較放鬆；偏高時試著吐氣、放鬆眉心。</div>
     </div>
     <div class="d-rx" id="d-rx">
-      <div class="d-rx-ttl" id="d-rx-ttl">Prescription</div>
+      <div class="d-rx-ttl" id="d-rx-ttl">保養建議 Prescription</div>
       <div class="d-rx-txt" id="d-rx-txt"></div>
     </div>
   </aside>
@@ -290,20 +358,20 @@ footer{text-align:center;padding:8px;padding-bottom:max(8px,env(safe-area-inset-
             transform="rotate(-90 80 80)" style="transition:stroke-dashoffset .1s linear"/>
         </svg>
         <div id="cdnum">5</div>
-        <div id="cdlbl">CAPTURING IN</div>
+        <div id="cdlbl">擷取倒數 CAPTURING IN</div>
       </div>
       <div id="cdshutter"></div>
 
-      <div class="fi" id="fi">&#9711; NO FACE</div>
+      <div class="fi" id="fi">&#9711; 未偵測到臉 NO FACE</div>
       <div class="fp" id="fp">— FPS</div>
 
       <div class="ovl" id="ovl">
         <div class="spin" id="spin"></div>
-        <div class="ot" id="ot">CLICK ACTIVATE</div>
+        <div class="ot" id="ot">點下方按鈕開啟相機<br>CLICK ACTIVATE</div>
       </div>
     </div>
 
-    <button class="abtn" id="btn" onclick="startBMA()">&#9654;&nbsp; ACTIVATE CAMERA</button>
+    <button class="abtn" id="btn" onclick="startBMA()">&#9654;&nbsp; 開啟相機 ACTIVATE CAMERA</button>
     <div class="err" id="err"></div>
 
     <!-- MOBILE-ONLY blocks -->
@@ -313,27 +381,28 @@ footer{text-align:center;padding:8px;padding-bottom:max(8px,env(safe-area-inset-
           <div class="mml">Jaw Center</div>
           <div class="mml-cn">下顎偏移</div>
           <div class="mmv" id="mj">—</div>
-          <div class="mmsub" id="mjd">awaiting</div>
+          <div class="mmsub" id="mjd">等待中</div>
         </div>
         <div class="mmc">
           <div class="mml">Ocular Tilt</div>
           <div class="mml-cn">眼睛傾斜</div>
           <div class="mmv" id="me">—</div>
-          <div class="mmsub" id="med">awaiting</div>
+          <div class="mmsub" id="med">等待中</div>
         </div>
         <div class="mmc">
           <div class="mml">Brow Tension</div>
           <div class="mml-cn">眉頭張力</div>
           <div class="mmv" id="mb">—</div>
-          <div class="mmsub" id="mbd">awaiting</div>
+          <div class="mmsub" id="mbd">等待中</div>
         </div>
       </div>
+      <div class="mmet-note"><b>怎麼看：</b>下顎偏移與眼睛傾斜接近 0 較平衡，持續偏高可留意頭頸姿勢代償；眉頭張力低較放鬆，偏高時試著吐氣、放鬆眉心。本工具為身心覺察參考，不是醫療診斷。</div>
       <div class="prx-card" id="prxcard">
-        <div class="prx-ttl" id="prxttl">Prescription</div>
+        <div class="prx-ttl" id="prxttl">保養建議 Prescription</div>
         <div class="prx-txt" id="prxtxt"></div>
       </div>
       <div class="srow">
-        <div class="sc"><div class="sl">PRI Pattern · 模式</div><div class="sv" id="pt">AWAITING<br>DATA</div></div>
+        <div class="sc"><div class="sl">PRI Pattern · 模式</div><div class="sv" id="pt">等待資料<br>AWAITING DATA</div></div>
         <div class="sc"><div class="sl">Breath Guide · 呼吸</div><div class="sv" id="brph" style="font-size:11px">—</div></div>
       </div>
       <div class="sma-row">
@@ -346,30 +415,30 @@ footer{text-align:center;padding:8px;padding-bottom:max(8px,env(safe-area-inset-
 
   <!-- ── RIGHT PANEL (desktop) ─────────────────────── -->
   <aside class="panel panel-r">
-    <div class="sec">System Status</div>
+    <div class="sec">System Status · 系統狀態</div>
     <div class="met">
-      <div class="ml">Landmarks</div>
+      <div class="ml">Landmarks <span style="font-size:8px;color:#aaa;letter-spacing:0">標記點</span></div>
       <div class="mv" id="d-lm">0</div>
-      <div class="md">of 478 points</div>
+      <div class="md">共 478 個臉部標記點</div>
     </div>
     <div class="met">
-      <div class="ml">Confidence</div>
+      <div class="ml">Confidence <span style="font-size:8px;color:#aaa;letter-spacing:0">信心度</span></div>
       <div class="mv" id="d-cf">—%</div>
       <div class="bar-bg"><div class="bar-fg" id="d-cb" style="width:0%"></div></div>
     </div>
     <div class="met">
-      <div class="ml">Frame Rate</div>
+      <div class="ml">Frame Rate <span style="font-size:8px;color:#aaa;letter-spacing:0">幀率</span></div>
       <div class="mv" id="d-fr">—</div>
-      <div class="md">fps · real-time</div>
+      <div class="md">fps · 即時運算</div>
     </div>
     <div class="met">
-      <div class="ml">Smoothing</div>
+      <div class="ml">Smoothing <span style="font-size:8px;color:#aaa;letter-spacing:0">平滑</span></div>
       <div class="mv" style="font-size:14px;letter-spacing:1px">SMA · N=10</div>
       <div class="md">移動平均濾波器</div>
     </div>
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--bdd)">
       <div class="sec">PRI Pattern · 模式</div>
-      <div id="d-pt" style="font-size:10px;color:#D4AF37;line-height:2;letter-spacing:2px">AWAITING<br>FACIAL<br>DATA</div>
+      <div id="d-pt" style="font-size:10px;color:#D4AF37;line-height:2;letter-spacing:2px">等待臉部資料<br>AWAITING FACIAL DATA</div>
     </div>
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bdd)">
       <div class="sec">Breath Guide · 呼吸引導</div>
@@ -438,7 +507,7 @@ window.addEventListener('resize',function(){
   var r1=document.getElementById('brc1'),r2=document.getElementById('brc2');
   if(r1){r1.setAttribute('r',(20*scale).toFixed(1));r1.setAttribute('stroke','rgba(212,175,55,'+(0.06+scale*0.09).toFixed(2)+')');}
   if(r2){r2.setAttribute('r',(13*scale).toFixed(1));r2.setAttribute('stroke','rgba(212,175,55,'+(0.18+scale*0.14).toFixed(2)+')');}
-  var phase_txt=phase<0.333?'INHALE ···':phase<0.4?'HOLD ·':'EXHALE ·····';
+  var phase_txt=phase<0.333?'吸氣 INHALE ···':phase<0.4?'停留 HOLD ·':'吐氣 EXHALE ·····';
   setT('brph',phase_txt);setT('d-brph',phase_txt);
   requestAnimationFrame(breathLoop);
 })();
@@ -457,8 +526,8 @@ function setOT(t){document.getElementById('ot').textContent=t;}
 function startBMA(){
   var btn=document.getElementById('btn');
   document.getElementById('err').className='err';
-  btn.disabled=true;btn.textContent='REQUESTING...';
-  setOT('REQUESTING CAMERA');
+  btn.disabled=true;btn.textContent='請求相機中 REQUESTING...';
+  setOT('請求相機權限中 REQUESTING CAMERA');
 
   /* ── Full reset so retry works cleanly ── */
   _running=false;          // stop any existing RAF loop
@@ -518,7 +587,7 @@ function bootStream(stream){
     var p=vid.play();
     if(p!==undefined){
       p.then(function(){
-        setOT('LOADING MODEL...');
+        setOT('載入分析模型中 LOADING MODEL...');
         loadMP(vid);
       }).catch(function(e){
         /* Chrome autoplay blocked — try once more after tiny delay */
@@ -531,7 +600,7 @@ function bootStream(stream){
       });
     }else{
       /* Legacy browser — no promise */
-      setOT('LOADING MODEL...');
+      setOT('載入分析模型中 LOADING MODEL...');
       loadMP(vid);
     }
   }
@@ -553,14 +622,14 @@ function bootStream(stream){
 
 function showPermErr(code){
   var btn=document.getElementById('btn');
-  btn.disabled=false;btn.textContent='▶  RETRY';
+  btn.disabled=false;btn.textContent='▶  重新嘗試 RETRY';
   document.getElementById('spin').style.display='none';
-  setOT('PERMISSION REQUIRED');
+  setOT('需要相機權限 PERMISSION REQUIRED');
   var err=document.getElementById('err');
   err.className='err on';
-  if(code==='HTTPS_REQUIRED'){err.innerHTML='需要 HTTPS 連線。請確認網址以 https:// 開頭。';return;}
-  if(code==='NO_CAMERA'){err.innerHTML='找不到相機裝置。';return;}
-  if(code==='PLAY_BLOCKED'){err.innerHTML='影片播放被阻擋，請關閉其他使用相機的 App 後重試。';return;}
+  if(code==='HTTPS_REQUIRED'){err.innerHTML='這個瀏覽器無法開啟相機。請改用 <b>Safari（iPhone）</b>或 <b>Chrome（Android）</b>開啟本頁，並確認網址以 https:// 開頭。若你是從 LINE 或 IG 點進來的，請先點右上角 ⋯ →「在瀏覽器中開啟」。';return;}
+  if(code==='NO_CAMERA'){err.innerHTML='找不到相機裝置。請確認裝置有前鏡頭，且沒有被其他 App 占用，再點「重新嘗試」。';return;}
+  if(code==='PLAY_BLOCKED'){err.innerHTML='相機畫面被阻擋。請關閉其他使用相機的 App；若從 LINE／IG 開啟，請改用 Safari 或 Chrome 開本頁後重試。';return;}
   if(isIOS){
     err.innerHTML=
       '<div style="font-size:14px;color:var(--g);letter-spacing:2px;margin-bottom:12px">iOS 相機授權</div>'+
@@ -570,7 +639,7 @@ function showPermErr(code){
       '② 找「<b style="color:var(--g)">隱私權與安全性</b>」<br>'+
       '③ 點「<b style="color:var(--g)">相機</b>」<br>'+
       '④ 找到 <b style="color:var(--g)">Safari</b> → 開啟<br>'+
-      '⑤ 回到此頁 → 點 RETRY</div>'+
+      '⑤ 回到此頁 → 點「重新嘗試」</div>'+
       '<div style="margin-top:10px;line-height:2;font-size:12px">'+
       '<b style="color:var(--g)">方法 B（備用）：</b><br>'+
       '① 設定 → <b style="color:var(--g)">Safari</b><br>'+
@@ -592,7 +661,7 @@ function showPermErr(code){
 
 /* ════ LOAD MEDIAPIPE ════════════════════════════════════ */
 function loadMP(vid){
-  setOT('LOADING FACE MESH...');
+  setOT('載入臉部模型中 LOADING FACE MESH...');
   function doInit(){
     _mesh=new FaceMesh({locateFile:function(f){
       return 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/'+f;
@@ -860,7 +929,7 @@ function onR(res,vid){
   var drx=document.getElementById('d-rx'),drxt=document.getElementById('d-rx-txt'),drxttl=document.getElementById('d-rx-ttl');
   drx.className='d-rx on '+prxType;
   drxt.innerHTML=prx;drxt.className='d-rx-txt'+(prxType!=='safe'?' fl':'');
-  drxttl.textContent=prxType==='safe'?'Status':'Prescription';
+  drxttl.textContent=prxType==='safe'?'狀態 Status':'保養建議 Prescription';
 
   /* Mobile pattern */
   var mpt=document.getElementById('pt');
@@ -870,7 +939,7 @@ function onR(res,vid){
   card.className='prx-card on '+prxType;
   document.getElementById('prxtxt').innerHTML=prx;
   document.getElementById('prxtxt').className='prx-txt'+(prxType!=='safe'?' fl':'');
-  document.getElementById('prxttl').textContent=prxType==='safe'?'Status':'Prescription';
+  document.getElementById('prxttl').textContent=prxType==='safe'?'狀態 Status':'保養建議 Prescription';
 }
 
 /* ════ HELPERS ═══════════════════════════════════════════ */
@@ -882,16 +951,16 @@ function setT(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
 function resetUI(){
   ['d-jv','d-ev','d-bv'].forEach(function(i){setMV(i,'—%','');});
   ['d-jb','d-eb','d-bb','d-cb'].forEach(function(i){setBar(i,0,'');});
-  ['d-jd','d-ed','d-bd'].forEach(function(i){setT(i,'awaiting');});
+  ['d-jd','d-ed','d-bd'].forEach(function(i){setT(i,'等待訊號');});
   setT('d-js','SMA(10) —');setT('d-es','SMA(10) —');setT('d-bs','SMA(10) —');
   ['mj','me','mb'].forEach(function(i){setMM(i,'—','');});
-  ['mjd','med','mbd'].forEach(function(i){setT(i,'awaiting');});
+  ['mjd','med','mbd'].forEach(function(i){setT(i,'等待訊號');});
   setT('jsma','SMA(10) —');setT('esma','SMA(10) —');setT('bsma','SMA(10) —');
   document.getElementById('d-rx').className='d-rx';
-  document.getElementById('d-pt').innerHTML='AWAITING<br>FACIAL<br>DATA';
+  document.getElementById('d-pt').innerHTML='等待臉部資料<br>AWAITING FACIAL DATA';
   document.getElementById('d-pt').style.color='var(--gd)';
   document.getElementById('prxcard').className='prx-card';
-  document.getElementById('pt').innerHTML='AWAITING<br>DATA';
+  document.getElementById('pt').innerHTML='等待資料<br>AWAITING DATA';
   document.getElementById('pt').className='sv';
   document.getElementById('d-lm').textContent='0';
   _jawBuf=[];_eyeBuf=[];_browBuf=[];
@@ -1119,11 +1188,35 @@ function doCapture(){
       +String(now.getHours()).padStart(2,'0')
       +String(now.getMinutes()).padStart(2,'0')+'.png';
     a.href=url;a.download=fname;a.click();URL.revokeObjectURL(url);
-    capBtn.innerHTML='&#9632; CAPTURE REPORT';capBtn.disabled=false;
+    capBtn.innerHTML='&#9632; 擷取報告 CAPTURE REPORT';capBtn.disabled=false;
     capBtn.classList.add('cap-flash');
     setTimeout(function(){capBtn.classList.remove('cap-flash');},600);
   },'image/png');
 }
+
+/* ════ 中文引導 + 相容性偵測（比照 SCAN I） ═══════════ */
+function gNext(n){
+  for(var i=1;i<=4;i++){var e=document.getElementById('gStep'+i);if(e)e.className='ob-step'+(i===n?' show':'');}
+}
+function gStart(){
+  document.getElementById('guideOverlay').className='gone';
+  startBMA();
+}
+(function compatCheck(){
+  var ua=navigator.userAgent||'';
+  var msgs=[];
+  if(/Line\//i.test(ua))msgs.push('你正在用 LINE 內建瀏覽器開啟，相機可能無法啟動。請先點右上角 ⋯ →「在瀏覽器中開啟」，用 Safari 或 Chrome 開本頁。');
+  else if(/Instagram|FBAN|FBAV/i.test(ua))msgs.push('你正在用社群 App 內建瀏覽器開啟，相機可能無法啟動。請改用 Safari（iPhone）或 Chrome（Android）開啟本頁。');
+  if(!window.isSecureContext)msgs.push('目前不是安全連線（HTTPS），瀏覽器會擋下相機。請確認網址以 https:// 開頭。');
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!navigator.getUserMedia&&!navigator.webkitGetUserMedia)
+    msgs.push('這個瀏覽器不支援相機存取。iPhone 請用 Safari、Android 請用 Chrome 開啟本頁再試。');
+  if(msgs.length){
+    ['compatWarn','compatWarn2'].forEach(function(id){
+      var e=document.getElementById(id);
+      if(e){e.innerHTML='💡 '+msgs.join('<br>');e.className='ob-warn on';}
+    });
+  }
+})();
 </script>
 </body>
 </html>
