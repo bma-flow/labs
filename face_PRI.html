@@ -248,6 +248,40 @@ footer{text-align:center;padding:8px;padding-bottom:max(8px,env(safe-area-inset-
 .met-note{font-size:9px;color:#999;line-height:1.6;margin-top:4px;letter-spacing:0}
 .mmet-note{width:100%;max-width:400px;margin-top:6px;padding:9px 12px;border:1px solid var(--bdd);font-size:10px;color:#aaa;line-height:1.8;text-align:left}
 .mmet-note b{color:#C8A84B}
+
+/* ════ 解讀報告頁（擷取後顯示，比照 SCAN I 黑底金字） ════ */
+#reportOverlay{position:fixed;inset:0;background:#000;z-index:210;display:none;overflow-y:auto;padding:28px 20px 40px}
+#reportOverlay.on{display:block}
+.rp-inner{width:100%;max-width:400px;margin:0 auto}
+.rp-logo{font-family:'Orbitron',sans-serif;font-size:1.6rem;font-weight:900;color:var(--g);letter-spacing:6px;text-align:center}
+.rp-tagline{font-size:9px;letter-spacing:3px;color:var(--gd);text-align:center;margin:4px 0 6px;text-transform:uppercase}
+.rp-date{text-align:center;font-size:10px;color:#888;letter-spacing:1px;margin-bottom:22px}
+.rp-sec{font-family:'Orbitron',sans-serif;font-size:.95rem;color:var(--g);letter-spacing:2px;margin:26px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--bd)}
+.rp-flow{text-align:center;padding:16px 12px;border:1px solid var(--bd);background:var(--gf)}
+.rp-flow-num{font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:900;color:#FFD700;line-height:1.1}
+.rp-flow-lbl{font-size:.85rem;color:#F0E0A0;margin-top:4px}
+.rp-flow-bar{height:4px;background:#1a1400;margin-top:12px}
+.rp-flow-fill{height:100%;background:var(--g);transition:width .6s ease}
+.rp-flow-note{font-size:.68rem;color:#888;margin-top:8px;line-height:1.6}
+.rp-met{padding:12px 2px;border-bottom:1px solid var(--bdd)}
+.rp-met-h{display:flex;justify-content:space-between;align-items:baseline}
+.rp-met-name{font-size:.9rem;color:#F0E0A0;letter-spacing:1px}
+.rp-met-name small{font-size:8px;color:var(--gd);letter-spacing:2px;margin-left:6px}
+.rp-met-val{font-family:'Orbitron',sans-serif;font-size:1.05rem;font-weight:700;color:var(--g)}
+.rp-met-val.warn{color:var(--warn)}.rp-met-val.alrt{color:var(--alrt)}.rp-met-val.safe{color:var(--safe)}
+.rp-met-txt{font-size:.82rem;color:#bbb;line-height:1.8;margin-top:6px}
+.rp-pattern{margin-top:14px;padding:12px 14px;border:1px solid var(--bd);background:var(--gf);font-size:.85rem;color:#F0E0A0;line-height:1.8}
+.rp-pattern b{color:#FFD700}
+.rp-todo{display:flex;gap:12px;padding:12px 2px;border-bottom:1px solid var(--bdd)}
+.rp-todo-n{font-family:'Orbitron',sans-serif;color:var(--g);font-weight:900;font-size:1rem;line-height:1.6}
+.rp-todo-t{font-size:.88rem;color:#F0E0A0;letter-spacing:1px}
+.rp-todo-d{font-size:.82rem;color:#bbb;line-height:1.8;margin-top:4px}
+.rp-todo-d a{color:#FFD700}
+.rp-btn{display:block;width:100%;margin-top:12px;padding:14px;background:transparent;border:2px solid var(--g);color:var(--g);font-family:'Share Tech Mono',monospace;font-size:.95rem;font-weight:bold;cursor:pointer;border-radius:8px;letter-spacing:2px;text-align:center;text-decoration:none;transition:background .2s,color .2s}
+.rp-btn:hover{background:rgba(212,175,55,.1)}
+.rp-btn.primary{background:var(--g);color:#000}
+.rp-remind{margin-top:16px;font-size:.8rem;color:#C8A84B;line-height:1.8;text-align:center}
+.rp-disclaimer{margin-top:26px;padding:10px 14px;border:1px solid var(--bd);font-size:.7rem;color:#999;line-height:1.7}
 </style>
 </head>
 <body>
@@ -452,6 +486,40 @@ footer{text-align:center;padding:8px;padding-bottom:max(8px,env(safe-area-inset-
 </div><!-- /layout -->
 
 <footer>BMA v2.1 · PRI BIOMECHANICS + AI VISION · MEDIAPIPE 478 · JAW/EYE SMA(10) · BROW SMA(15)</footer>
+
+
+<!-- ══ 解讀報告頁（擷取報告後顯示） ══ -->
+<div id="reportOverlay">
+  <div class="rp-inner">
+    <div class="rp-logo">BMA</div>
+    <div class="rp-tagline">SCAN II · 你的身體正在說</div>
+    <div class="rp-date" id="rpDate"></div>
+
+    <div class="rp-flow">
+      <div class="rp-flow-num" id="rpFlowNum">—</div>
+      <div class="rp-flow-lbl" id="rpFlowLbl"></div>
+      <div class="rp-flow-bar"><div class="rp-flow-fill" id="rpFlowFill" style="width:0%"></div></div>
+      <div class="rp-flow-note">流動程度是 BMA 的身心覺察參考，幫助你對照前後變化，不是醫療分數。</div>
+    </div>
+
+    <div class="rp-sec">你的身體正在說</div>
+    <div id="rpMets"></div>
+    <div class="rp-pattern" id="rpPattern"></div>
+
+    <div class="rp-sec">今天可以做的三件事</div>
+    <div id="rpTodos"></div>
+
+    <div class="rp-sec">下一步</div>
+    <button class="rp-btn primary" onclick="rpDownload()">儲存報告圖</button>
+    <button class="rp-btn" id="rpShareBtn" onclick="rpShare()" style="display:none">分享報告</button>
+    <a class="rp-btn" href="https://www.surveycake.com/s/zlW0P" target="_blank" rel="noopener">填試用回饋（約 2 分鐘）</a>
+    <a class="rp-btn" href="https://www.instagram.com/bma.flow" target="_blank" rel="noopener">追蹤 IG · @bma.flow</a>
+    <div class="rp-remind">🌿 建議 3–7 天後，在相近的時間與姿勢再掃一次，<br>對照流動程度與三項指標的變化。</div>
+    <button class="rp-btn" onclick="rpClose()">回到掃描</button>
+
+    <div class="rp-disclaimer">本報告為身心覺察與保養參考，不是醫療診斷，也不能取代專業醫療建議。如有持續不適，請諮詢醫師。影像只在你的裝置上運算，不會上傳、不會儲存。</div>
+  </div>
+</div>
 
 <script>
 /* ════ GLOBALS ══════════════════════════════════════════ */
@@ -995,6 +1063,7 @@ function captureReport(){
 
 function doCapture(){
   var capBtn=document.getElementById('capBtn');
+  var rpSnap={jaw:_lastJaw,eye:_lastEye,brow:_lastBrow};
   var vid=document.getElementById('vid'),vw=document.getElementById('vw');
 
   var VW=vid.videoWidth||640,VH=vid.videoHeight||480;
@@ -1206,9 +1275,116 @@ function doCapture(){
       +String(now.getMinutes()).padStart(2,'0')+'.png';
     a.href=url;a.download=fname;a.click();URL.revokeObjectURL(url);
     capBtn.innerHTML='&#9632; 擷取報告 CAPTURE REPORT';capBtn.disabled=false;
+    _rpBlob=blob;_rpFname=fname;_rpData=rpSnap;_rpDateStr=ds;
+    showReport();
     capBtn.classList.add('cap-flash');
     setTimeout(function(){capBtn.classList.remove('cap-flash');},600);
   },'image/png');
+}
+
+
+/* ════ 解讀報告頁（依數值區間動態生成，保養觀察語氣） ════ */
+var _rpBlob=null,_rpFname='',_rpData=null,_rpDateStr='';
+
+function rpJaw(jaw){
+  var a=Math.abs(jaw),dir=jaw>0?'右':'左';
+  if(a<=JAW_STABLE)return{cls:'safe',score:100,txt:'下顎接近中心，左右兩側的咬合與頸部張力相對平衡。'};
+  if(a<=JAW_WARN)return{cls:'',score:85,txt:'下顎略偏'+dir+'一點點，幅度很小，日常留意咀嚼與托腮習慣即可。'};
+  if(a<JAW_ALRT)return{cls:'warn',score:60,txt:'下顎偏'+dir+'較明顯，常見於單側咀嚼、托腮，或頭頸姿勢代償，值得多留意。'};
+  return{cls:'alrt',score:35,txt:'下顎偏移幅度較大，身體可能正用一側代償。先從放鬆咀嚼肌與調整日常姿勢開始觀察。'};
+}
+function rpEye(eye){
+  var a=Math.abs(eye),dir=eye>0?'左眼略高':'右眼略高';
+  if(a<=EYE_STABLE)return{cls:'safe',score:100,txt:'兩眼接近水平，頭頸位置相對中正。'};
+  if(a<=EYE_WARN)return{cls:'',score:85,txt:'兩眼水平略有傾斜（'+dir+'），幅度很小，可能只是當下的姿勢。'};
+  if(a<EYE_ALRT)return{cls:'warn',score:60,txt:'兩眼水平傾斜較明顯（'+dir+'），常與頭部側傾、肩頸張力不均有關。'};
+  return{cls:'alrt',score:35,txt:'兩眼水平傾斜幅度較大，頭頸可能有明顯的代償模式，建議多留意肩頸與坐姿。'};
+}
+function rpBrow(brow){
+  if(brow<=BROW_STABLE)return{cls:'safe',score:100,txt:'眉心相對放鬆，沒有明顯不自覺用力。'};
+  if(brow<BROW_WARN)return{cls:'',score:80,txt:'眉頭有一點輕微用力，可能正專注或思考，提醒自己吐氣放鬆。'};
+  if(brow<BROW_ALRT)return{cls:'warn',score:55,txt:'眉頭張力偏高，身體可能處在警戒或緊繃狀態，先放鬆眉心與下顎。'};
+  return{cls:'alrt',score:30,txt:'眉頭張力很高，神經警戒明顯。先做幾次長吐氣，讓身體知道現在是安全的。'};
+}
+function rpPatternOf(jaw,eye,brow){
+  if(jaw>JAW_WARN||eye>EYE_WARN)return{t:'右側代償模式',d:'身體目前比較依賴右側出力與支撐，左側相對沉睡。用左鼻孔緩慢呼吸，喚醒左側、把重心帶回中間。'};
+  if(jaw<-JAW_WARN||eye<-EYE_WARN)return{t:'左側代償模式',d:'身體目前比較依賴左側出力與支撐。放鬆肩膀，用雙鼻孔對稱呼吸，想像重心慢慢移回中間。'};
+  if(brow>=BROW_WARN)return{t:'交感神經高張',d:'結構大致平衡，但神經警戒偏高。放鬆舌頭與下顎，吸氣 4 秒、吐氣 8 秒，降低警戒狀態。'};
+  return{t:'身心節律穩定',d:'三項指標都在平衡範圍，身體目前流動順暢。維持這份覺知，做 3 次深長的腹式呼吸。'};
+}
+function rpTodoList(jaw,eye,brow){
+  var relax=[];
+  if(brow>=BROW_WARN)relax.push('眉心放鬆：閉眼，手指輕撫眉心向兩側推開，配合吸氣 4 秒、吐氣 8 秒，做 3–5 次。');
+  else if(brow>BROW_STABLE)relax.push('眉心輕放鬆：吐一口長氣，讓眉頭與肩膀一起沉下來。');
+  if(Math.abs(jaw)>JAW_WARN)relax.push('咀嚼肌放鬆：舌尖輕抵上顎、上下牙齒微微分開，用指腹輕揉兩側咀嚼肌 1 分鐘；今天避免單側咀嚼與托腮。');
+  if(Math.abs(eye)>EYE_WARN)relax.push('肩頸放鬆：頭慢慢向左右側傾，各停留 3 次呼吸，感覺頸側與肩膀的張力鬆開。');
+  if(!relax.length)relax.push('維持流動：做 3 次深長的腹式呼吸，肩膀放鬆、眉心舒展，把這份平衡帶進今天。');
+
+  var pts=[];
+  if(brow>BROW_STABLE)pts.push('眉心與太陽穴');
+  if(Math.abs(jaw)>JAW_WARN)pts.push('兩側咀嚼肌與下顎線');
+  if(Math.abs(eye)>EYE_WARN)pts.push('肩頸與後枕部');
+  if(!pts.length)pts.push('肩頸與後枕部');
+
+  return [
+    {t:'先放鬆對應的張力',d:relax.join('<br>')},
+    {t:'今晚的油膏塗抹點',d:'睡前把琥珀流動膏輕抹在<b>'+pts.join('、')+'</b>，圓形按摩 3–5 分鐘後溫熱敷，讓張力慢慢軟化。（油膏含聖約翰草，具光敏性，建議夜間使用）<br><a href="index.html#product">看油膏使用方式 →</a>'},
+    {t:'3 分鐘呼吸重訓',d:'跟著節奏鼻吸 4 秒、噘嘴吐 8 秒，校準肩頸穩定與呼吸節奏。<br><a href="training.html">開始呼吸重訓 →</a>'}
+  ];
+}
+function showReport(){
+  if(!_rpData)return;
+  var jaw=_rpData.jaw,eye=_rpData.eye,brow=_rpData.brow;
+  var j=rpJaw(jaw),e=rpEye(eye),b=rpBrow(brow);
+  var flow=Math.round((j.score+e.score+b.score)/3);
+  var flowLbl=flow>=85?'流動順暢':flow>=65?'大致流動':flow>=45?'有些地方卡卡的':'今天張力比較明顯';
+
+  document.getElementById('rpDate').textContent='掃描時間 '+_rpDateStr;
+  document.getElementById('rpFlowNum').textContent=flow+'%';
+  document.getElementById('rpFlowLbl').textContent='流動程度 · '+flowLbl;
+  document.getElementById('rpFlowFill').style.width=flow+'%';
+
+  var mets=[
+    {cn:'下顎偏移',en:'JAW CENTER',v:jaw,r:j},
+    {cn:'眼睛傾斜',en:'OCULAR TILT',v:eye,r:e},
+    {cn:'眉頭張力',en:'BROW TENSION',v:brow,r:b}
+  ];
+  document.getElementById('rpMets').innerHTML=mets.map(function(m){
+    return '<div class="rp-met"><div class="rp-met-h">'
+      +'<span class="rp-met-name">'+m.cn+'<small>'+m.en+'</small></span>'
+      +'<span class="rp-met-val '+m.r.cls+'">'+m.v+'%</span></div>'
+      +'<div class="rp-met-txt">'+m.r.txt+'</div></div>';
+  }).join('');
+
+  var pat=rpPatternOf(jaw,eye,brow);
+  document.getElementById('rpPattern').innerHTML='<b>'+pat.t+'</b><br>'+pat.d;
+
+  document.getElementById('rpTodos').innerHTML=rpTodoList(jaw,eye,brow).map(function(t,i){
+    return '<div class="rp-todo"><div class="rp-todo-n">'+(i+1)+'</div>'
+      +'<div><div class="rp-todo-t">'+t.t+'</div><div class="rp-todo-d">'+t.d+'</div></div></div>';
+  }).join('');
+
+  var shareBtn=document.getElementById('rpShareBtn');
+  var canShare=false;
+  try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([''],'bma.png',{type:'image/png'})]}));}catch(err){canShare=false;}
+  shareBtn.style.display=canShare?'block':'none';
+
+  var ov=document.getElementById('reportOverlay');
+  ov.className='on';ov.scrollTop=0;
+}
+function rpDownload(){
+  if(!_rpBlob)return;
+  var url=URL.createObjectURL(_rpBlob),a=document.createElement('a');
+  a.href=url;a.download=_rpFname||'BMA_report.png';a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+function rpShare(){
+  if(!_rpBlob||!navigator.share)return;
+  var f=new File([_rpBlob],_rpFname||'BMA_report.png',{type:'image/png'});
+  navigator.share({files:[f],title:'BMA SCAN II 報告',text:'我的 BMA 身心掃描報告'}).catch(function(){});
+}
+function rpClose(){
+  document.getElementById('reportOverlay').className='';
 }
 
 /* ════ 中文引導 + 相容性偵測（比照 SCAN I） ═══════════ */
