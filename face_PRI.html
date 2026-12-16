@@ -36,13 +36,16 @@ body{background:#000;color:var(--g);font-family:'Share Tech Mono',monospace;over
 .dot{width:7px;height:7px;border-radius:50%;background:var(--bd);transition:background .3s;flex-shrink:0}
 .dot.on{background:var(--g)}
 .cap-btn{
-  padding:6px 12px;background:transparent;border:1px solid var(--g);color:var(--g);
-  font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;
+  padding:10px 16px;min-height:44px;background:rgba(212,175,55,.14);
+  border:2px solid var(--g);border-radius:6px;color:#FFD700;
+  font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;
   cursor:pointer;transition:all .2s;white-space:nowrap;
+  box-shadow:0 0 10px rgba(212,175,55,.25);
 }
-.cap-btn:hover{background:rgba(212,175,55,.09)}
+.cap-btn:hover{background:rgba(212,175,55,.24)}
 .cap-btn:active{transform:scale(.97)}
-.cap-btn:disabled{border-color:var(--bd);color:var(--bd);cursor:default}
+.cap-btn:disabled{border-color:#6b520f;color:#8B6A1A;background:transparent;box-shadow:none;cursor:default}
+@media(max-width:480px){.cap-btn{padding:9px 10px;font-size:10px;letter-spacing:1px}}
 .cap-flash{animation:capf .5s ease-out}
 @keyframes capf{0%{background:rgba(212,175,55,.4)}100%{background:transparent}}
 
@@ -93,7 +96,7 @@ body{background:#000;color:var(--g);font-family:'Share Tech Mono',monospace;over
 .d-rx.warn{border-color:#C8A84B}
 .d-rx.alrt{border-color:var(--alrt);background:rgba(255,68,68,.05)}
 .d-rx-ttl{font-size:8px;letter-spacing:2px;color:#C8A84B;text-transform:uppercase;margin-bottom:6px}
-.d-rx-txt{font-size:10px;color:#F0E0A0;line-height:1.7;overflow:hidden}
+.d-rx-txt{font-size:10px;color:#F0E0A0;line-height:1.7;overflow-wrap:break-word;word-break:break-word}
 .d-rx-txt.fl{animation:gf 1.1s ease-in-out infinite}
 @keyframes gf{0%,100%{opacity:1}50%{opacity:.2}}
 
@@ -200,7 +203,7 @@ canvas#cv{position:absolute;top:0;left:0;display:block;}
 .prx-card.warn{border-color:#C8A84B}
 .prx-card.alrt{border-color:var(--alrt);background:rgba(255,68,68,.05)}
 .prx-ttl{font-size:8px;letter-spacing:3px;color:#C8A84B;text-transform:uppercase;margin-bottom:7px}
-.prx-txt{font-size:12px;color:#F0E0A0;line-height:1.8}
+.prx-txt{font-size:12px;color:#F0E0A0;line-height:1.8;overflow-wrap:break-word;word-break:break-word}
 .prx-txt.fl{animation:gf 1.1s ease-in-out infinite}
 
 /* Status 2-cell row */
@@ -1147,23 +1150,37 @@ function doCapture(){
 
   divider(y);y+=14;
 
-  /* ── PRI Pattern — bright ── */
+  /* ── PRI Pattern — bright ──
+     innerHTML 的 <br> 在 textContent 會被吃掉（PATTERNACTIVE 黏字），
+     先把 <br> 轉成換行再逐行繪製。 */
   var ptEl=document.getElementById('d-pt')||document.getElementById('pt');
-  var ptTxt=ptEl?ptEl.textContent.replace(/\n/g,' · '):'—';
-  label('PRI PATTERN · 模式',y,'#FFFFFF');y+=13;
+  var ptLines=ptEl?ptEl.innerHTML.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,'').split('\n').map(function(s){return s.trim();}).filter(Boolean):['—'];
+  label('PRI PATTERN · 模式',y,'#FFFFFF');y+=15;
   c.font='bold 13px "Courier New",monospace';
   c.fillStyle='#FFD700';
-  c.fillText(ptTxt,px,y);y+=22;
+  ptLines.forEach(function(l){c.fillText(l,px,y);y+=17;});
+  y+=5;
 
-  /* ── Prescription summary ── */
+  /* ── Prescription summary ──
+     同理先還原 <br> 換行，再依面板寬度自動換行完整顯示，不截斷。 */
   var prxEl=document.getElementById('prxtxt')||document.getElementById('d-rx-txt');
   if(prxEl&&prxEl.textContent.trim()){
-    var prxLines=prxEl.textContent.trim().split('\n').slice(0,2);
-    label('PRESCRIPTION · 處方',y,'#FFFFFF');y+=13;
-    c.font='600 10px "Courier New",monospace';
+    var prxRaw=prxEl.innerHTML.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,'')
+      .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+    label('PRESCRIPTION · 保養建議',y,'#FFFFFF');y+=15;
+    c.font='600 11px "Courier New",monospace';
     c.fillStyle='#F0E060';
-    prxLines.forEach(function(l){
-      c.fillText(l.trim().substring(0,32),px,y);y+=14;
+    var maxW=PW-6;
+    prxRaw.split('\n').forEach(function(seg){
+      seg=seg.trim();if(!seg)return;
+      var line='';
+      for(var i=0;i<seg.length;i++){
+        if(c.measureText(line+seg[i]).width>maxW&&line){
+          if(y<CH-14){c.fillText(line,px,y);y+=15;}
+          line=seg[i];
+        }else{line+=seg[i];}
+      }
+      if(line&&y<CH-14){c.fillText(line,px,y);y+=15;}
     });
   }
 
