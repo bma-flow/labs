@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bma-flow.github.io/labs/sitemap.xml
